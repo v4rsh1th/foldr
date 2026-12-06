@@ -3,11 +3,12 @@ import { h, replaceChildren } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { createDropZone, PDF_ACCEPT } from '../ui/drop-zone.js';
 import { IMAGE_ACCEPT } from '../core/image-compress.js';
+import { VIDEO_ACCEPT, isVideoFile } from '../core/gif-maker.js';
 import { TOOLS, TOOL_GROUPS, groupOf, toolIcon } from './tool-shell.js';
 
 function toolCard(tool, { disabled = false, onClick } = {}) {
   return h('a', {
-    class: `tool-card${groupOf(tool) === 'images' ? ' tool-card--image' : ''}`,
+    class: `tool-card${{ images: ' tool-card--image', audio: ' tool-card--audio' }[groupOf(tool)] ?? ''}`,
     href: `#/${tool.id}`,
     'aria-disabled': disabled ? 'true' : undefined,
     tabIndex: disabled ? -1 : undefined,
@@ -29,8 +30,8 @@ export function mount({ container, handOff }) {
 
   const dropZone = createDropZone({
     multiple: true,
-    accept: `${PDF_ACCEPT},${IMAGE_ACCEPT}`,
-    title: 'Choose PDFs or images',
+    accept: `${PDF_ACCEPT},${IMAGE_ACCEPT},${VIDEO_ACCEPT}`,
+    title: 'Choose PDFs, images or a video',
     hint: 'or drag and drop them here',
     buttonLabel: 'Select files',
     onFiles: (files) => {
@@ -59,9 +60,11 @@ export function mount({ container, handOff }) {
     if (!pending.length) return;
     const many = pending.length > 1;
     // Offer only the tools that accept these files: photos go to Scan and
-    // the image tools, PDFs to the rest.
+    // the image tools, videos to the GIF Maker and Video to Audio, PDFs to the rest.
     const photos = pending.every((file) => file.type.startsWith('image/'));
-    const tools = TOOLS.filter((tool) => (tool.input === 'images') === photos);
+    const videos = !photos && pending.every(isVideoFile);
+    const input = photos ? 'images' : videos ? 'video' : 'pdf';
+    const tools = TOOLS.filter((tool) => (tool.input ?? 'pdf') === input);
     const title = many ? `${pluralize(pending.length, 'file')} selected` : pending[0].name;
     // The dom.js helper skips false/null children (e.g. the multi-file note).
     replaceChildren(chooser,
@@ -70,7 +73,7 @@ export function mount({ container, handOff }) {
         h('button', { type: 'button', class: 'btn btn--ghost', onClick: () => { pending = []; renderChooser(); } }, icon('close'), 'Clear'),
       ),
       h('p', { class: 'muted small', text: title }),
-      many && !photos && h('p', { class: 'muted small', text: 'Only Merge works with several files at once. Other tools use the first file.' }),
+      many && input === 'pdf' && h('p', { class: 'muted small', text: 'Only Merge works with several files at once. Other tools use the first file.' }),
       h('div', { class: 'tool-grid' }, tools.map((tool) => toolCard(tool, {
         onClick: () => handOff(pending),
       }))),
@@ -81,7 +84,7 @@ export function mount({ container, handOff }) {
   container.append(h('div', { class: 'home' },
     h('div', { class: 'home-intro' },
       heading,
-      h('p', { text: 'Scan documents, shrink photos or strip their hidden metadata, and merge, split, organize, rotate or compress PDFs, quickly and securely.' }),
+      h('p', { text: 'Scan documents, shrink photos or strip their hidden metadata, make GIFs from videos or save their sound as MP3, and merge, split, organize, rotate or compress PDFs, quickly and securely.' }),
     ),
     dropZone.element,
     chooser,

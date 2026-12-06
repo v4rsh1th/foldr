@@ -19,6 +19,10 @@
   --color-image: #0f766e;
   --color-image-soft: #e3f6f2;
   --color-image-border: #9fded2;
+  /* Audio tools. */
+  --color-audio: #be185d;
+  --color-audio-soft: #fdeaf3;
+  --color-audio-border: #f5b3d0;
   --color-on-accent: #ffffff;
   --color-success: #15803d;
   --color-success-soft: #ecfdf3;
@@ -104,6 +108,9 @@
     --color-image: #2dd4bf;
     --color-image-soft: #113430;
     --color-image-border: #1f5f57;
+    --color-audio: #f472b6;
+    --color-audio-soft: #3a1529;
+    --color-audio-border: #6d2a4d;
     --color-on-accent: #0f1218;
     --color-success: #4ade80;
     --color-success-soft: #12261a;

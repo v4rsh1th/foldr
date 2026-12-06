@@ -1,4 +1,4 @@
-// Copies the pinned browser builds of pdf-lib, PDF.js, libheif and Tesseract.js
+// Copies the pinned browser builds of pdf-lib, PDF.js, libheif, Tesseract.js, gifenc and lamejs
 // into public/vendor/.
 // Vendor directories embed the library version so they can be served with
 // long-lived immutable cache headers and never mix across upgrades.
@@ -102,5 +102,26 @@ await writeFile(path.join(tesseractEngDir, 'NOTICE'), [
   '',
 ].join('\n'));
 
+// gifenc (MIT) quantises frames and writes GIFs for the GIF maker. It's a
+// small ES module, so the unminified build is shipped as is.
+const gifencVersion = await versionOf('gifenc');
+const gifencDir = path.join(vendorRoot, `gifenc@${gifencVersion}`);
+await copyFiles(path.join(modules, 'gifenc', 'dist'), gifencDir, ['gifenc.esm.js']);
+await copyFiles(path.join(modules, 'gifenc'), gifencDir, ['LICENSE.md']);
+await dropSourceMap(path.join(gifencDir, 'gifenc.esm.js'));
+
+// lamejs (LGPL, a JavaScript port of LAME) encodes MP3s for Video to Audio.
+// Like libheif, it's kept as a separate, unmodified file, loaded only when an
+// MP3 is made.
+const lamejsVersion = await versionOf('@breezystack/lamejs');
+const lamejsDir = path.join(vendorRoot, `lamejs@${lamejsVersion}`);
+await copyFiles(path.join(modules, '@breezystack', 'lamejs', 'dist'), lamejsDir, ['lamejs.js']);
+await copyFiles(path.join(modules, '@breezystack', 'lamejs'), lamejsDir, ['LICENSE']);
+await writeFile(path.join(lamejsDir, 'NOTICE'), [
+  'lamejs.js is @breezystack/lamejs, a JavaScript port of LAME (https://lame.sourceforge.io/),',
+  'licensed under the GNU Lesser General Public License. It is shipped unmodified.',
+  '',
+].join('\n'));
+
 console.log(`Vendored pdf-lib@${pdfLibVersion}, pdfjs@${pdfjsVersion}, libheif@${libheifVersion}, inter@${interVersion}, `
-  + `tesseract@${tesseractVersion}, tesseract-core@${tesseractCoreVersion} and tesseract-eng@${tesseractEngVersion} into public/vendor/`);
+  + `tesseract@${tesseractVersion}, tesseract-core@${tesseractCoreVersion}, tesseract-eng@${tesseractEngVersion}, gifenc@${gifencVersion} and lamejs@${lamejsVersion} into public/vendor/`);

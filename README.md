@@ -1,6 +1,6 @@
 # Foldr
 
-Foldr is a free, privacy-first PDF toolbox that runs entirely in the browser. It merges, splits, organizes, rotates and compresses PDFs, scans paper documents into PDFs and compresses images, on the user's own device: there are no uploads, accounts, watermarks, ads or tracking. It installs as a Progressive Web App (PWA) and keeps working offline.
+Foldr is a free, privacy-first PDF toolbox that runs entirely in the browser. It merges, splits, organizes, rotates and compresses PDFs, scans paper documents into PDFs, compresses images makes GIFs from videos and saves the sound from videos as MP3 or WAV, on the user's own device: there are no uploads, accounts, watermarks, ads or tracking. It installs as a Progressive Web App (PWA) and keeps working offline.
 
 | Tool | What it does |
 | --- | --- |
@@ -12,6 +12,8 @@ Foldr is a free, privacy-first PDF toolbox that runs entirely in the browser. It
 | **Scan Document** | Photographs pages with the camera (or imports photos), finds the page edges, straightens the page and removes shadows. Looks: Document (colour), Black & white (1-bit, sharpest and smallest), Greyscale, Original. Corners can be adjusted by hand. Optionally makes the text searchable (English OCR). The PDF can be downloaded or shared through the system share sheet. |
 | **Compress Images** | Re-encodes JPEG, PNG, WebP, HEIC and other photos at three levels, optionally scales them down (4K to 800 px) and converts them to JPEG or WebP. An image that wouldn't get smaller (or, when only the quality changes, not at least 5% smaller) is kept exactly as it was, unless a different format was explicitly chosen. Re-encoding drops camera metadata such as GPS location. Several results can be downloaded as a ZIP. |
 | **Remove Metadata** | Strips EXIF (including GPS location), XMP, IPTC, comments, text chunks and data after the image from JPEG, PNG and WebP files by rewriting the file's container; the compressed image data is copied byte for byte, so nothing is re-encoded ([core/image-metadata.js](public/js/core/image-metadata.js)). Colour profiles, transparency and animation are kept, and so is the EXIF orientation (written back as the only tag), so portrait photos stay upright. Extra MPF images, such as HDR gain maps, are dropped. HEIC photos are pointed to Compress Images, which converts them to JPEG without metadata. |
+| **GIF Maker** | Turns up to 10 seconds of a video (MP4, MOV, WebM) into a GIF to send to friends. The clip is picked on a timeline; black bars are found and cropped out automatically, and the picture can be cropped to square, 4:3, 16:9 or freely. Optional top and bottom captions in a meme (bold capitals with an outline) or subtitle style. Loops normally or as a boomerang (forward, then backward). Output presets: **iMessage** (GIF, 480 px, 15 fps), **Instagram** (silent H.264 MP4, 720 px, 24 fps, where the browser can encode H.264) and **Small file** (the sharpest GIF under 1, 2, 5 or 10 MB). The estimated size updates as settings change. |
+| **Video to Audio** | Saves the soundtrack of a video (MP4, MOV, WebM) as an **MP3** (128, 192 or 320 kbps) or an uncompressed 16-bit **WAV**, in stereo or mono. The result can be played on the page before it's downloaded or shared. Points out a soundtrack that is silent, and explains when a video has no sound the browser can read. |
 
 ### How scanning works
 
@@ -20,6 +22,22 @@ Foldr is a free, privacy-first PDF toolbox that runs entirely in the browser. It
 - Previews are rendered from a 1600 px working copy, so changing the look or crop is instant. The PDF is rendered from the original photos at 300 ppi (High) or 200 ppi (Standard). JPEG pages are embedded without re-encoding; black-and-white pages are 1-bit Flate images.
 - **Make text searchable** runs [Tesseract.js](https://tesseract.projectnaptha.com/) 7 on each finished page in its own worker, overlapping with rendering the next page ([text-recognizer.js](public/js/text-recognizer.js)). Tesseract writes a one-page, text-only PDF per page (each word in an invisible glyphless font, stretched over the word in the image), and the PDF worker draws it over the scan as a Form XObject. The page looks the same, but its text can be searched, selected and copied. Recognition uses the English LSTM model (tessdata_best, integer-quantised) and adds a few seconds per page on a phone.
 - The server's `Permissions-Policy` allows the camera for Foldr's own origin only (`camera=(self)`). The camera stops as soon as the camera view closes.
+
+
+### How the GIF maker works
+
+- The chosen video plays in a preview with the crop box and captions drawn on a canvas over it. A second, hidden copy of the video is seeked to each frame's time and drawn, cropped and captioned, into a canvas at the output size; the same drawing code makes the preview, so what's shown is what's made ([tools/gif-maker.js](public/js/tools/gif-maker.js), [core/gif-maker.js](public/js/core/gif-maker.js)).
+- Frames are encoded in a worker ([workers/gif-worker.js](public/js/workers/gif-worker.js)). GIFs use [gifenc](https://github.com/mattdesl/gifenc) with a 256-colour palette per frame; MP4s use WebCodecs' `VideoEncoder` (H.264) and Foldr's own MP4 writer ([core/mp4-mux.js](public/js/core/mp4-mux.js)), which writes the index before the data so the video starts playing straight away.
+- Black bars are detected on three sampled frames. A frame that is entirely black usually means a screen recording of a streaming app that blocks recording, and the page says so.
+- The size estimate encodes three sampled frames and scales by the frame count. **Small file** picks the sharpest step (size, frame rate, colours) expected to fit, gives up on an attempt as soon as it is clearly too big, and corrects its estimate before trying again (at most three attempts).
+- Videos and results are `blob:` URLs, allowed by the CSP's `media-src 'self' blob:`. HEVC videos from iPhones only open in browsers that can play HEVC.
+
+### How Video to Audio works
+
+- The browser's own decoder (`OfflineAudioContext.decodeAudioData`) reads the soundtrack straight from the video file and resamples it to 44.1 kHz. Which audio formats open depends on the browser: AAC (most MP4 and MOV files) and Opus (WebM) work in current Chrome, Edge, Firefox and Safari ([tools/video-to-audio.js](public/js/tools/video-to-audio.js)).
+- The samples are converted to 16-bit (and mixed to mono if chosen) on the page ([core/audio-extract.js](public/js/core/audio-extract.js)), then encoded in a worker ([workers/audio-worker.js](public/js/workers/audio-worker.js)): MP3s with [lamejs](https://github.com/shijinyu/lamejs), a JavaScript port of LAME (LGPL, shipped as a separate unmodified file and fetched the first time an MP3 is made), WAVs by Foldr's own writer.
+- The whole soundtrack is held in memory while it's encoded (about 20 MB per minute), so videos over 30 minutes ask for confirmation and videos over 2 hours are refused.
+- Only local files are accepted. Downloading from YouTube or other sites would need a server that fetches the video, which Foldr deliberately doesn't have, and is against YouTube's terms of service.
 
 ## Quick start
 
