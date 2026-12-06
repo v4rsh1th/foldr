@@ -22,10 +22,12 @@ const START_FAILED = 'Text recognition couldn’t start. If you’re offline, co
 const PAGE_FAILED = 'Text recognition failed on one of the pages. Try again, or turn off “Make text searchable”.';
 
 class RecognitionError extends Error {
-  constructor(message) {
+  /** `stage` is 'start' when the recogniser couldn't load, 'page' when one image couldn't be read. */
+  constructor(message, stage) {
     super(message);
     this.name = 'RecognitionError';
     this.code = 'ocr';
+    this.stage = stage;
   }
 }
 
@@ -85,11 +87,18 @@ export function createTextRecognizer() {
 
   return {
     async recognize(image) {
-      const tesseract = await track(ensureWorker().catch(() => { throw new RecognitionError(START_FAILED); }));
+      const tesseract = await track(ensureWorker().catch(() => { throw new RecognitionError(START_FAILED, 'start'); }));
       const { data } = await track(tesseract.recognize(image, { pdfTextOnly: true }, { pdf: true }).catch(() => {
-        throw new RecognitionError(PAGE_FAILED);
+        throw new RecognitionError(PAGE_FAILED, 'page');
       }));
       return ownBuffer(new Uint8Array(data.pdf));
+    },
+
+    /** The text found in an image (a Blob or canvas), as plain text with paragraphs separated by blank lines. */
+    async recognizeText(image) {
+      const tesseract = await track(ensureWorker().catch(() => { throw new RecognitionError(START_FAILED, 'start'); }));
+      const { data } = await track(tesseract.recognize(image).catch(() => { throw new RecognitionError(PAGE_FAILED, 'page'); }));
+      return data.text ?? '';
     },
 
     cancel() {

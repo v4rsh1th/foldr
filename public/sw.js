@@ -12,10 +12,11 @@
 //    data (CJK CMaps, standard font substitutes) is cached the first time
 //    it is used, rather than downloading ~2.6 MB up front. The same goes
 //    for the HEIC decoder (libheif, ~2 MB), fetched on the first HEIC photo,
-//    and the text recogniser (Tesseract, ~4.5 MB gzipped), fetched the first
-//    time a scan is made searchable.
-//  - Nothing user-generated is ever cached: documents are opened from local
-//    files and outputs are blob: URLs, which never pass through here.
+//    the text recogniser (Tesseract, ~4.5 MB gzipped), fetched the first
+//    time a scan is made searchable, and the MP3 encoder (lamejs, ~250 KB),
+//    fetched the first time an MP3 is made.
+//  - Nothing user-generated is ever cached: documents and videos are opened
+//    from local files and outputs are blob: URLs, which never pass through here.
 
 const BUILD_ID = '__FOLDR_BUILD_ID__';
 const CACHE_PREFIX = 'foldr-';
@@ -50,6 +51,7 @@ const PRECACHE = [
   'js/export-manager.js',
   'js/worker-client.js',
   'js/text-recognizer.js',
+  'js/markdown-converter.js',
   'js/core/filenames.js',
   'js/core/format.js',
   'js/core/page-order.js',
@@ -60,6 +62,18 @@ const PRECACHE = [
   'js/core/scan-enhance.js',
   'js/core/image-compress.js',
   'js/core/image-metadata.js',
+  'js/core/gif-maker.js',
+  'js/core/mp4-mux.js',
+  'js/core/audio-extract.js',
+  'js/core/unzip.js',
+  'js/core/markup.js',
+  'js/core/markdown/common.js',
+  'js/core/markdown/formats.js',
+  'js/core/markdown/html.js',
+  'js/core/markdown/office.js',
+  'js/core/markdown/text.js',
+  'js/core/markdown/pdf.js',
+  'js/core/markdown/media.js',
   'js/ui/dom.js',
   'js/ui/icons.js',
   'js/ui/dialogs.js',
@@ -80,6 +94,9 @@ const PRECACHE = [
   'js/tools/scan.js',
   'js/tools/compress-images.js',
   'js/tools/remove-metadata.js',
+  'js/tools/gif-maker.js',
+  'js/tools/video-to-audio.js',
+  'js/tools/to-markdown.js',
   'js/operations/common.js',
   'js/operations/merge.js',
   'js/operations/split.js',
@@ -90,6 +107,9 @@ const PRECACHE = [
   'js/workers/scan-worker.js',
   'js/workers/image-worker.js',
   'js/workers/heif-decoder.js',
+  'js/workers/gif-worker.js',
+  'js/workers/audio-worker.js',
+  'js/workers/markdown-worker.js',
   `${PDF_LIB}pdf-lib.esm.min.js`,
   `${PDFJS}pdf.min.mjs`,
   `${PDFJS}pdf.worker.min.mjs`,
@@ -99,6 +119,8 @@ const PRECACHE = [
   `${PDFJS}wasm/jbig2.wasm`,
   `${PDFJS}wasm/qcms_bg.wasm`,
   'vendor/inter@5.3.0/inter-latin-opsz-normal.woff2',
+  // GIF encoder (about 20 KB), so the GIF Maker works offline.
+  'vendor/gifenc@1.0.3/gifenc.esm.js',
 ];
 
 const scopeUrl = (path) => new URL(path, self.registration.scope).href;
