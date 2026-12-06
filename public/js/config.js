@@ -76,3 +76,15 @@ export const AUDIO = Object.freeze({
   // Samples per MP3 encoder call (a multiple of the 1152-sample MP3 frame).
   mp3ChunkFrames: 1152 * 64,
 });
+
+// To Markdown. ZIPs are converted file by file, one folder level of nested
+// ZIPs deep. Text recognition renders scanned PDF pages at about 200 ppi,
+// and is capped per document because each page takes a few seconds.
+export const MARKDOWN = Object.freeze({
+  maxZipEntries: 500,
+  maxZipDepth: 2,
+  maxUnzippedBytes: 1024 * MB,
+  maxOcrPages: 50,
+  ocrPageSide: 2200,
+  probeTimeoutMs: 5000,
+});

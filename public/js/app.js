@@ -20,6 +20,7 @@ import { mount as mountCompressImages } from './tools/compress-images.js';
 import { mount as mountRemoveMetadata } from './tools/remove-metadata.js';
 import { mount as mountGifMaker } from './tools/gif-maker.js';
 import { mount as mountVideoToAudio } from './tools/video-to-audio.js';
+import { mount as mountToMarkdown } from './tools/to-markdown.js';
 import { toolById } from './tools/tool-shell.js';
 
 const VIEWS = {
@@ -34,6 +35,7 @@ const VIEWS = {
   'remove-metadata': mountRemoveMetadata,
   'gif-maker': mountGifMaker,
   'video-to-audio': mountVideoToAudio,
+  'to-markdown': mountToMarkdown,
 };
 
 const viewRoot = document.getElementById('view');

@@ -181,7 +181,8 @@ test.describe('scan document', () => {
     await page.goto('/');
     await page.locator('input[type=file]').first().setInputFiles([{ name: 'desk.png', mimeType: 'image/png', buffer: documentPhoto() }]);
     const chooser = page.locator('section.panel');
-    await expect(chooser.getByRole('link')).toHaveCount(3);
+    // The image tools, plus To Markdown, which takes any file.
+    await expect(chooser.getByRole('link')).toHaveCount(4);
     await expect(chooser.getByRole('link', { name: /Compress Images/ })).toBeVisible();
     await expect(chooser.getByRole('link', { name: /Remove Metadata/ })).toBeVisible();
     await chooser.getByRole('link', { name: /Scan Document/ }).click();

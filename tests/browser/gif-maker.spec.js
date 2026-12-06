@@ -98,8 +98,8 @@ test.describe('GIF maker', () => {
     await page.goto('/');
     await page.locator('input[type=file]').first().setInputFiles(clip);
     const chooser = page.locator('section.panel');
-    // The GIF Maker and Video to Audio are the tools that take videos.
-    await expect(chooser.getByRole('link')).toHaveCount(2);
+    // The GIF Maker and Video to Audio take videos, and To Markdown takes any file.
+    await expect(chooser.getByRole('link')).toHaveCount(3);
     await chooser.getByRole('link', { name: /GIF Maker/ }).click();
     await expect(summary(page)).toContainText('320 × 180');
   });

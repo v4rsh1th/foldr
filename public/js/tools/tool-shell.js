@@ -18,6 +18,7 @@ export const TOOLS = [
   { id: 'remove-metadata', title: 'Remove Metadata', icon: 'eraser', description: 'Strip EXIF, GPS location and other hidden details from photos without changing a pixel.', input: 'images' },
   { id: 'gif-maker', title: 'GIF Maker', icon: 'film', description: 'Turn a moment from a video into a GIF, with meme captions, to send to friends.', input: 'video', group: 'images' },
   { id: 'video-to-audio', title: 'Video to Audio', icon: 'music', description: 'Save the sound from a video as an MP3 or WAV file.', input: 'video', group: 'audio' },
+  { id: 'to-markdown', title: 'To Markdown', icon: 'markdown', description: 'Turn PDFs, Word, PowerPoint, Excel, EPUB, web pages, data files, photos and audio into Markdown.', input: 'any', group: 'convert', multiple: true },
 ];
 
 // Tools are grouped on the home screen by what they produce. That's separate
@@ -28,13 +29,14 @@ export const TOOL_GROUPS = [
   { id: 'pdf', title: 'PDF tools', description: 'Create, edit and shrink PDF documents.' },
   { id: 'images', title: 'Image tools', description: 'Work with photos and pictures (JPEG, PNG, WebP or HEIC), and make GIFs from videos.' },
   { id: 'audio', title: 'Audio tools', description: 'Take the soundtrack out of a video, as MP3 or WAV.' },
+  { id: 'convert', title: 'Convert to text', description: 'Get the text and structure out of documents, spreadsheets, slides, books and more, as Markdown.' },
 ];
 
 export const groupOf = (tool) => tool.group ?? (tool.input === 'images' ? 'images' : 'pdf');
 
 /** Icon tile for a tool, tinted by its group. */
 export function toolIcon(tool) {
-  const tint = { images: ' tool-card__icon--image', audio: ' tool-card__icon--audio' }[groupOf(tool)] ?? '';
+  const tint = { images: ' tool-card__icon--image', audio: ' tool-card__icon--audio', convert: ' tool-card__icon--convert' }[groupOf(tool)] ?? '';
   return h('span', { class: `tool-card__icon${tint}`, 'aria-hidden': 'true' }, icon(tool.icon));
 }
 

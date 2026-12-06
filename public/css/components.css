@@ -236,6 +236,15 @@
   color: var(--color-audio);
 }
 
+.tool-card--convert:hover {
+  border-color: var(--color-convert-border);
+}
+
+.tool-card__icon--convert {
+  background: var(--color-convert-soft);
+  color: var(--color-convert);
+}
+
 .tool-card__icon svg {
   width: 22px;
   height: 22px;
@@ -1922,3 +1931,43 @@
   width: 100%;
 }
 
+/* To Markdown --------------------------------------------------------------- */
+
+.md-preview__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.md-preview__title {
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.md-preview__picker {
+  flex: 1 1 16rem;
+  max-width: 28rem;
+}
+
+.md-preview {
+  max-height: 60dvh;
+  margin: 0;
+  padding: var(--space-4);
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--color-text);
+  background: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.md-preview:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
