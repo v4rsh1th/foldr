@@ -1,8 +1,10 @@
-// PDF.js is used only for previews; all modifications go through pdf-lib in
+// PDF.js is used for previews and for drawing pages as pictures (PDF to
+// Images and text recognition); all modifications go through pdf-lib in
 // the PDF worker. PDF.js is loaded lazily the first time a preview is needed
 // and is configured to use self-hosted worker, font, CMap and decoder files.
 
 import { PDFJS_VERSION, THUMBNAILS } from './config.js';
+import { renderSize } from './core/image-pdf.js';
 
 const BASE = new URL(`../vendor/pdfjs@${PDFJS_VERSION}/`, import.meta.url);
 
@@ -102,6 +104,46 @@ class PreviewDocument {
           signal?.removeEventListener('abort', abort);
         }
         return canvas;
+      } finally {
+        page.cleanup();
+      }
+    });
+  }
+
+  /**
+   * Renders page `index` (0-based) as it's meant to be seen (with its own
+   * rotation) at `ppi` pixels per inch, for PDF to Images. Pages too large
+   * for a canvas are rendered as large as fits. Resolves with
+   * { canvas, capped }.
+   */
+  renderAtResolution(index, { ppi, signal } = {}) {
+    return this.queue.push(async () => {
+      if (signal?.aborted || this.destroyed) throw new DOMException('Cancelled', 'AbortError');
+      const page = await this.doc.getPage(index + 1);
+      try {
+        const unscaled = page.getViewport({ scale: 1 });
+        const size = renderSize(unscaled.width, unscaled.height, ppi);
+        const viewport = page.getViewport({ scale: size.scale });
+        const canvas = document.createElement('canvas');
+        canvas.width = size.width;
+        canvas.height = size.height;
+        const task = page.render({
+          canvas,
+          canvasContext: canvas.getContext('2d', { alpha: false }),
+          viewport,
+          background: '#ffffff',
+        });
+        const abort = () => task.cancel();
+        signal?.addEventListener('abort', abort, { once: true });
+        try {
+          await task.promise;
+        } catch (error) {
+          canvas.width = 0;
+          throw error;
+        } finally {
+          signal?.removeEventListener('abort', abort);
+        }
+        return { canvas, capped: size.capped };
       } finally {
         page.cleanup();
       }

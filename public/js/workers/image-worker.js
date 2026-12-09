@@ -1,6 +1,7 @@
 // Image worker for Compress Images: decodes each photo, scales it down if
 // asked and re-encodes it with the browser's own encoders, off the main
-// thread. It also removes metadata for Remove Metadata, without decoding. It speaks the same message protocol as the PDF worker, so
+// thread. It also removes metadata for Remove Metadata, without decoding,
+// and gets pictures ready for Images to PDF. It speaks the same message protocol as the PDF worker, so
 // PdfWorkerClient drives it too.
 //
 // Re-encoding writes pixels only, so camera metadata (EXIF, including GPS
@@ -10,6 +11,11 @@
 import { IMAGE_LEVELS, MIN_SAVING_RATIO, fitWithin, outputTypeFor } from '../core/image-compress.js';
 import { decodeImage } from './heif-decoder.js';
 import { MetadataError, stripMetadata } from '../core/image-metadata.js';
+import { canEmbedJpegAsIs, readJpegInfo } from '../core/image-pdf.js';
+
+const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+// Images that have to be converted for a PDF are kept close to the original.
+const PDF_JPEG_QUALITY = 0.92;
 
 class ImageError extends Error {
   constructor(code, message) {
@@ -97,6 +103,37 @@ const handlers = {
       const converted = size.scaled || type !== inputType;
       if (!requested && result.size >= blob.size * (converted ? 1 : MIN_SAVING_RATIO)) return { kept: true, ...dimensions };
       return { kept: false, blob: result, type, ...dimensions };
+    } finally {
+      image.close();
+    }
+  },
+
+  /**
+   * Gets an image ready for Images to PDF. Upright JPEGs and PNGs are
+   * handed back untouched, so the PDF holds exactly the original picture;
+   * anything else (WebP, HEIC, GIF, BMP, AVIF, rotated or CMYK JPEGs) is
+   * drawn upright and written as a high-quality JPEG, or as a PNG when it
+   * has transparency. Returns { kind: 'jpeg' | 'png', bytes, converted }.
+   */
+  async preparePdfImage({ blob }) {
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    if (canEmbedJpegAsIs(readJpegInfo(bytes))) return { kind: 'jpeg', bytes: bytes.buffer, converted: false };
+    if (PNG_SIGNATURE.every((byte, index) => bytes[index] === byte)) return { kind: 'png', bytes: bytes.buffer, converted: false };
+    let image;
+    try {
+      image = await decodeImage(blob);
+    } catch {
+      throw new ImageError('decode', 'This image couldn’t be opened. It may be damaged, or in a format this browser doesn’t support.');
+    }
+    try {
+      const canvas = new OffscreenCanvas(image.width, image.height);
+      const context = canvas.getContext('2d', { willReadFrequently: true });
+      context.drawImage(image, 0, 0);
+      const type = hasTransparency(context, image.width, image.height) ? 'image/png' : 'image/jpeg';
+      const result = await canvas.convertToBlob({ type, quality: PDF_JPEG_QUALITY });
+      canvas.width = 0;
+      if (result.type !== type) throw new ImageError('encode', 'This browser couldn’t prepare this image for the PDF.');
+      return { kind: type === 'image/png' ? 'png' : 'jpeg', bytes: await result.arrayBuffer(), converted: true };
     } finally {
       image.close();
     }

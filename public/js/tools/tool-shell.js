@@ -14,6 +14,8 @@ export const TOOLS = [
   { id: 'organize', title: 'Organize PDF', icon: 'organize', description: 'Reorder, rotate and delete pages visually.' },
   { id: 'rotate', title: 'Rotate Pages', icon: 'rotate', description: 'Rotate the whole document or selected pages.' },
   { id: 'compress', title: 'Compress PDF', icon: 'compress', description: 'Reduce file size with lossless or image-based options.' },
+  { id: 'images-to-pdf', title: 'Images to PDF', icon: 'fileImage', description: 'Turn JPG, PNG, HEIC and other pictures into a PDF, one per page.', input: 'images', group: 'pdf', multiple: true },
+  { id: 'pdf-to-images', title: 'PDF to Images', icon: 'images', description: 'Save the pages of a PDF as JPG or PNG pictures.', group: 'images' },
   { id: 'compress-images', title: 'Compress Images', icon: 'image', description: 'Shrink photos and images, resize them or convert them to JPEG or WebP.', input: 'images' },
   { id: 'remove-metadata', title: 'Remove Metadata', icon: 'eraser', description: 'Strip EXIF, GPS location and other hidden details from photos without changing a pixel.', input: 'images' },
   { id: 'gif-maker', title: 'GIF Maker', icon: 'film', description: 'Turn a moment from a video into a GIF, with meme captions, to send to friends.', input: 'video', group: 'images' },
@@ -27,7 +29,7 @@ export const TOOLS = [
 // but makes a picture.
 export const TOOL_GROUPS = [
   { id: 'pdf', title: 'PDF tools', description: 'Create, edit and shrink PDF documents.' },
-  { id: 'images', title: 'Image tools', description: 'Work with photos and pictures (JPEG, PNG, WebP or HEIC), and make GIFs from videos.' },
+  { id: 'images', title: 'Image tools', description: 'Work with photos and pictures (JPEG, PNG, WebP or HEIC), make GIFs from videos and save PDF pages as pictures.' },
   { id: 'audio', title: 'Audio tools', description: 'Take the soundtrack out of a video, as MP3 or WAV.' },
   { id: 'convert', title: 'Convert to text', description: 'Get the text and structure out of documents, spreadsheets, slides, books and more, as Markdown.' },
 ];

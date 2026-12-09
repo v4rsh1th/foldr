@@ -13,6 +13,7 @@ import { splitDocument } from '../operations/split.js';
 import { editDocument } from '../operations/organize.js';
 import { compressDocument, compressionStreamSupported } from '../operations/compress.js';
 import { buildScanDocument } from '../operations/scan.js';
+import { buildImagesDocument } from '../operations/images-to-pdf.js';
 
 const documents = new Map();
 
@@ -108,6 +109,12 @@ const handlers = {
 
   async scan({ pages, pageSize, title }, progress) {
     const output = await buildScanDocument(pages, { pageSize, title, onProgress: progress });
+    const buffer = ownBuffer(output.bytes);
+    return { result: { buffer, pageCount: output.pageCount }, transfer: [buffer] };
+  },
+
+  async imagesToPdf({ images, pageSize, margin, title }, progress) {
+    const output = await buildImagesDocument(images, { pageSize, margin, title, onProgress: progress });
     const buffer = ownBuffer(output.bytes);
     return { result: { buffer, pageCount: output.pageCount }, transfer: [buffer] };
   },
