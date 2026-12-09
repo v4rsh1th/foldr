@@ -14,6 +14,7 @@ import { editDocument } from '../operations/organize.js';
 import { compressDocument, compressionStreamSupported } from '../operations/compress.js';
 import { buildScanDocument } from '../operations/scan.js';
 import { buildImagesDocument } from '../operations/images-to-pdf.js';
+import { addTextLayers } from '../operations/ocr.js';
 
 const documents = new Map();
 
@@ -109,6 +110,14 @@ const handlers = {
 
   async scan({ pages, pageSize, title }, progress) {
     const output = await buildScanDocument(pages, { pageSize, title, onProgress: progress });
+    const buffer = ownBuffer(output.bytes);
+    return { result: { buffer, pageCount: output.pageCount }, transfer: [buffer] };
+  },
+
+  async addText({ bytes, layers }, progress) {
+    progress({ phase: 'write', label: 'Reading the document' });
+    const doc = await loadPdf(toUint8(bytes));
+    const output = await addTextLayers(doc, layers, { onProgress: progress });
     const buffer = ownBuffer(output.bytes);
     return { result: { buffer, pageCount: output.pageCount }, transfer: [buffer] };
   },
