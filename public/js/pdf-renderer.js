@@ -112,17 +112,18 @@ class PreviewDocument {
 
   /**
    * Renders page `index` (0-based) as it's meant to be seen (with its own
-   * rotation) at `ppi` pixels per inch, for PDF to Images. Pages too large
-   * for a canvas are rendered as large as fits. Resolves with
+   * rotation) at `ppi` pixels per inch, for PDF to Images and text
+   * recognition. Pages too large for a canvas, or with a side longer than
+   * `maxSide` pixels, are rendered as large as fits. Resolves with
    * { canvas, capped }.
    */
-  renderAtResolution(index, { ppi, signal } = {}) {
+  renderAtResolution(index, { ppi, maxSide, signal } = {}) {
     return this.queue.push(async () => {
       if (signal?.aborted || this.destroyed) throw new DOMException('Cancelled', 'AbortError');
       const page = await this.doc.getPage(index + 1);
       try {
         const unscaled = page.getViewport({ scale: 1 });
-        const size = renderSize(unscaled.width, unscaled.height, ppi);
+        const size = renderSize(unscaled.width, unscaled.height, ppi, maxSide ? { maxSide } : undefined);
         const viewport = page.getViewport({ scale: size.scale });
         const canvas = document.createElement('canvas');
         canvas.width = size.width;

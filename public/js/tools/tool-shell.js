@@ -14,6 +14,7 @@ export const TOOLS = [
   { id: 'organize', title: 'Organize PDF', icon: 'organize', description: 'Reorder, rotate and delete pages visually.' },
   { id: 'rotate', title: 'Rotate Pages', icon: 'rotate', description: 'Rotate the whole document or selected pages.' },
   { id: 'compress', title: 'Compress PDF', icon: 'compress', description: 'Reduce file size with lossless or image-based options.' },
+  { id: 'ocr-pdf', title: 'Make PDF Searchable', icon: 'search', description: 'Recognise the text in scanned pages so you can search, select and copy it.' },
   { id: 'images-to-pdf', title: 'Images to PDF', icon: 'fileImage', description: 'Turn JPG, PNG, HEIC and other pictures into a PDF, one per page.', input: 'images', group: 'pdf', multiple: true },
   { id: 'pdf-to-images', title: 'PDF to Images', icon: 'images', description: 'Save the pages of a PDF as JPG or PNG pictures.', group: 'images' },
   { id: 'compress-images', title: 'Compress Images', icon: 'image', description: 'Shrink photos and images, resize them or convert them to JPEG or WebP.', input: 'images' },

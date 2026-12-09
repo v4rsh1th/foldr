@@ -77,6 +77,14 @@ export const AUDIO = Object.freeze({
   mp3ChunkFrames: 1152 * 64,
 });
 
+// Make PDF Searchable. Scanned pages are drawn at 300 ppi for text
+// recognition (what Tesseract reads best), with the longest side capped so
+// a poster-sized page doesn't take minutes.
+export const OCR_PDF = Object.freeze({
+  ppi: 300,
+  maxSide: 3600,
+});
+
 // To Markdown. ZIPs are converted file by file, one folder level of nested
 // ZIPs deep. Text recognition renders scanned PDF pages at about 200 ppi,
 // and is capped per document because each page takes a few seconds.

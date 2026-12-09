@@ -87,7 +87,7 @@ export function mount({ container, handOff }) {
   container.append(h('div', { class: 'home' },
     h('div', { class: 'home-intro' },
       heading,
-      h('p', { text: 'Scan documents, shrink photos or strip their hidden metadata, make GIFs from videos or save their sound as MP3, merge, split, organize, rotate or compress PDFs, turn pictures into PDFs and PDF pages into pictures, and turn documents into Markdown, quickly and securely.' }),
+      h('p', { text: 'Scan documents, shrink photos or strip their hidden metadata, make GIFs from videos or save their sound as MP3, merge, split, organize, rotate or compress PDFs, make scanned PDFs searchable, turn pictures into PDFs and PDF pages into pictures, and turn documents into Markdown, quickly and securely.' }),
     ),
     dropZone.element,
     chooser,

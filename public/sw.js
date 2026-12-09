@@ -13,7 +13,7 @@
 //    it is used, rather than downloading ~2.6 MB up front. The same goes
 //    for the HEIC decoder (libheif, ~2 MB), fetched on the first HEIC photo,
 //    the text recogniser (Tesseract, ~4.5 MB gzipped), fetched the first
-//    time a scan is made searchable, and the MP3 encoder (lamejs, ~250 KB),
+//    time a scan or PDF is made searchable, and the MP3 encoder (lamejs, ~250 KB),
 //    fetched the first time an MP3 is made.
 //  - Nothing user-generated is ever cached: documents and videos are opened
 //    from local files and outputs are blob: URLs, which never pass through here.
@@ -63,6 +63,7 @@ const PRECACHE = [
   'js/core/image-compress.js',
   'js/core/image-metadata.js',
   'js/core/image-pdf.js',
+  'js/core/ocr-pdf.js',
   'js/core/gif-maker.js',
   'js/core/mp4-mux.js',
   'js/core/audio-extract.js',
@@ -98,6 +99,7 @@ const PRECACHE = [
   'js/tools/gif-maker.js',
   'js/tools/video-to-audio.js',
   'js/tools/to-markdown.js',
+  'js/tools/ocr-pdf.js',
   'js/tools/images-to-pdf.js',
   'js/tools/pdf-to-images.js',
   'js/operations/common.js',
@@ -107,6 +109,7 @@ const PRECACHE = [
   'js/operations/compress.js',
   'js/operations/scan.js',
   'js/operations/images-to-pdf.js',
+  'js/operations/ocr.js',
   'js/workers/pdf-worker.js',
   'js/workers/scan-worker.js',
   'js/workers/image-worker.js',
