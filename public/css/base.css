@@ -23,6 +23,7 @@ body {
   letter-spacing: -0.006em;
   color: var(--color-text);
   background: var(--color-bg);
+  isolation: isolate;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -108,7 +109,52 @@ kbd {
 }
 
 ::selection {
-  background: var(--color-accent-soft);
+  background: color-mix(in srgb, var(--color-accent) 28%, transparent);
+}
+
+/* Ambient backdrop: slow-drifting aurora over a faint grid. Fixed and behind
+   everything, so it never affects layout or scrolling cost. */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+}
+
+body::before {
+  inset: -20vmax;
+  background:
+    radial-gradient(38vmax 30vmax at 18% 12%, var(--aurora-1), transparent 70%),
+    radial-gradient(34vmax 28vmax at 88% 18%, var(--aurora-2), transparent 70%),
+    radial-gradient(40vmax 30vmax at 60% 95%, var(--aurora-3), transparent 70%);
+  animation: aurora-drift 28s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+body::after {
+  inset: 0;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 30%, transparent 85%);
+}
+
+@keyframes aurora-drift {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  50% { transform: translate3d(3vmax, 2vmax, 0) rotate(8deg) scale(1.06); }
+  100% { transform: translate3d(-3vmax, 1vmax, 0) rotate(-6deg) scale(1.02); }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Slim, themed scrollbars. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-text-subtle) 45%, transparent) transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -51,6 +51,21 @@ const client = new PdfWorkerClient();
 let view = null;
 let router;
 
+// Tool cards light up where the pointer is: pass its position to the CSS
+// spotlight. One delegated listener, batched to one write per frame.
+let spotlightFrame = 0;
+document.addEventListener('pointermove', (event) => {
+  if (event.pointerType !== 'mouse' || spotlightFrame) return;
+  spotlightFrame = requestAnimationFrame(() => {
+    spotlightFrame = 0;
+    const card = event.target instanceof Element ? event.target.closest('.tool-card') : null;
+    if (!card) return;
+    const rect = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${event.clientX - rect.left}px`);
+    card.style.setProperty('--my', `${event.clientY - rect.top}px`);
+  });
+}, { passive: true });
+
 function mountView(name) {
   view?.unmount();
   viewRoot.replaceChildren();
