@@ -15,6 +15,7 @@ import { compressDocument, compressionStreamSupported } from '../operations/comp
 import { buildScanDocument } from '../operations/scan.js';
 import { buildImagesDocument } from '../operations/images-to-pdf.js';
 import { addTextLayers } from '../operations/ocr.js';
+import { readForm, signAndFill } from '../operations/sign-fill.js';
 
 const documents = new Map();
 
@@ -110,6 +111,18 @@ const handlers = {
 
   async scan({ pages, pageSize, title }, progress) {
     const output = await buildScanDocument(pages, { pageSize, title, onProgress: progress });
+    const buffer = ownBuffer(output.bytes);
+    return { result: { buffer, pageCount: output.pageCount }, transfer: [buffer] };
+  },
+
+  async readForm({ bytes }) {
+    return readForm(await loadPdf(toUint8(bytes)));
+  },
+
+  async signAndFill({ bytes, plan }, progress) {
+    progress({ phase: 'load', label: 'Reading the document' });
+    const doc = await loadPdf(toUint8(bytes));
+    const output = await signAndFill(doc, plan, { onProgress: progress });
     const buffer = ownBuffer(output.bytes);
     return { result: { buffer, pageCount: output.pageCount }, transfer: [buffer] };
   },
