@@ -1,6 +1,6 @@
-// Organize PDF and Rotate Pages share this editor: the same page model
-// (core/page-order.js), the same grid and the same worker operation. The mode
-// only changes which controls are offered.
+// Organize PDF: reorder, rotate and delete pages in a thumbnail grid, with
+// undo. Rotating is part of it (there used to be a separate Rotate Pages
+// tool; its old link opens this one).
 
 import { createFileManager } from '../file-manager.js';
 import { createExportManager } from '../export-manager.js';
@@ -26,7 +26,6 @@ export function createPageEditor(mode) {
   return function mount({ container, client, initialFiles = [] }) {
     const tool = toolById(mode);
     const header = createToolHeader(tool);
-    const isOrganize = mode === 'organize';
     let entry = null;
     let preview = null;
     let grid = null;
@@ -43,7 +42,7 @@ export function createPageEditor(mode) {
     const fileSlot = h('div');
     const editorSlot = h('div', { class: 'editor-layout' });
     const actionBar = createActionBar({
-      label: isOrganize ? 'Save organized PDF' : 'Save rotated PDF',
+      label: 'Save organized PDF',
       icon: 'download',
       onClick: runExport,
     });
@@ -77,11 +76,11 @@ export function createPageEditor(mode) {
     const toolbar = h('div', { class: 'page-toolbar', role: 'toolbar', 'aria-label': 'Page actions' },
       group(controls.selectAll, controls.clear),
       divider(),
-      isOrganize && group(controls.toStart, controls.left, controls.right, controls.toEnd),
-      isOrganize && divider(),
-      group(controls.rotateLeft, controls.rotateRight, !isOrganize && controls.reset),
-      isOrganize && divider(),
-      isOrganize && group(controls.remove),
+      group(controls.toStart, controls.left, controls.right, controls.toEnd),
+      divider(),
+      group(controls.rotateLeft, controls.rotateRight, controls.reset),
+      divider(),
+      group(controls.remove),
       divider(),
       group(controls.undo, controls.redo),
       statusText,
@@ -224,11 +223,11 @@ export function createPageEditor(mode) {
       controls.undo.disabled = busy || !history?.canUndo;
       controls.redo.disabled = busy || !history?.canRedo;
       statusText.textContent = none
-        ? (isOrganize ? 'Select pages, or drag to reorder' : 'Rotate all pages, or select some first')
+        ? 'Rotate all pages, or select some to move, rotate or delete'
         : `${count} of ${pluralize(list.length, 'page')} selected`;
       dropZone.setDisabled(busy);
 
-      const changed = entry && history ? (isOrganize ? isModified(list, entry.pageCount) : hasRotationChanges(list)) : false;
+      const changed = entry && history ? isModified(list, entry.pageCount) : false;
       let text = '';
       if (history) {
         const removed = entry.pageCount - list.length;
@@ -236,7 +235,7 @@ export function createPageEditor(mode) {
         const parts = [pluralize(list.length, 'page')];
         if (removed) parts.push(`${removed} deleted`);
         if (rotated) parts.push(`${rotated} rotated`);
-        text = changed ? parts.join(' · ') : isOrganize ? 'No changes yet.' : 'No pages rotated yet.';
+        text = changed ? parts.join(' · ') : 'No changes yet.';
       }
       actionBar.element.hidden = !history;
       actionBar.update({ enabled: !busy && changed, text });
@@ -293,9 +292,7 @@ export function createPageEditor(mode) {
       const notices = [];
       if (workload.level === 'warn') notices.push(alertBox({ tone: 'warning', message: workload.message }));
       const hint = h('p', { class: 'muted small' },
-        isOrganize
-          ? 'Click pages to select them. Drag to reorder (on touch screens, drag the grip). Keyboard: arrows to move focus, Space to select, Alt+arrows to move, R to rotate, Delete to remove.'
-          : 'Use the buttons to rotate every page, or select pages first. Keyboard: arrows to move focus, Space to select, R / Shift+R to rotate.');
+        'Use the rotate buttons to turn every page, or click pages to select them first. Drag to reorder (on touch screens, drag the grip). Keyboard: arrows to move focus, Space to select, Alt+arrows to move, R / Shift+R to rotate, Delete to remove.');
       const gridHost = h('div', {}, h('p', { class: 'muted small', role: 'status', text: 'Generating previews…' }));
       editorSlot.replaceChildren(...notices, toolbar, hint, gridHost);
       renderEditor();
@@ -376,7 +373,7 @@ export function createPageEditor(mode) {
       downloaded = false;
       const panel = createResultPanel({
         title: 'Your PDF is ready',
-        subtitle: isOrganize ? `Saved with ${pluralize(pageCount, 'page')} in your chosen order.` : 'Rotation has been saved into the PDF.',
+        subtitle: `Saved with ${pluralize(pageCount, 'page')}.`,
         outputs: [output],
         exportManager,
         onStartOver: () => requestStartOver(),
@@ -443,4 +440,3 @@ export function createPageEditor(mode) {
 }
 
 export const mountOrganize = createPageEditor('organize');
-export const mountRotate = createPageEditor('rotate');

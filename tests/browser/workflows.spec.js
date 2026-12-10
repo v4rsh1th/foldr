@@ -10,21 +10,61 @@ test.afterEach(async ({ problems }) => {
 });
 
 test.describe('navigation', () => {
-  test('home lists every tool and switches tools without reloading', async ({ page }) => {
+  test('home shows popular tools first, every tool in its tab, and switches tools without reloading', async ({ page }) => {
     await page.goto('/');
-    for (const name of ['Merge PDFs', 'Split PDF', 'Organize PDF', 'Rotate Pages', 'Compress PDF', 'Scan Document']) {
-      await expect(page.getByRole('link', { name: new RegExp(name) }).first()).toBeVisible();
+    const tabs = page.getByRole('tablist', { name: 'Tool categories' });
+    await expect(tabs.getByRole('tab', { name: 'Popular' })).toHaveAttribute('aria-selected', 'true');
+    for (const name of ['Merge PDFs', 'Compress PDF', 'Sign & Fill PDF', 'Scan Document', 'Images to PDF', 'Compress Images']) {
+      await expect(page.getByRole('tabpanel').getByRole('link', { name: new RegExp(name) })).toBeVisible();
     }
+    await expect(page.getByRole('link', { name: /Split PDF/ })).toHaveCount(0);
+    // Arrow keys move between tabs.
+    await tabs.getByRole('tab', { name: 'Popular' }).focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(tabs.getByRole('tab', { name: 'PDF' })).toBeFocused();
+    await expect(tabs.getByRole('tab', { name: 'PDF' })).toHaveAttribute('aria-selected', 'true');
+    for (const name of ['Merge PDFs', 'Split PDF', 'Organize PDF', 'Compress PDF', 'Sign & Fill PDF', 'Make PDF Searchable', 'Scan Document']) {
+      await expect(page.getByRole('tabpanel').getByRole('link', { name: new RegExp(name) })).toBeVisible();
+    }
+    await expect(page.getByRole('link', { name: /Rotate Pages/ })).toHaveCount(0);
     await page.evaluate(() => { window.__noReload = true; });
     await page.getByRole('link', { name: /Split PDF/ }).first().click();
     await expect(page.getByRole('heading', { level: 1, name: 'Split PDF' })).toBeVisible();
     await page.getByRole('link', { name: 'All tools' }).click();
+    // The tab chosen before is still open.
+    await expect(page.getByRole('tab', { name: 'PDF' })).toHaveAttribute('aria-selected', 'true');
     await page.getByRole('link', { name: /Compress PDF/ }).first().click();
     await expect(page.getByRole('heading', { level: 1, name: 'Compress PDF' })).toBeVisible();
     await page.goBack();
     await page.goBack();
     await expect(page.getByRole('heading', { level: 1, name: 'Split PDF' })).toBeVisible();
     expect(await page.evaluate(() => window.__noReload)).toBe(true);
+  });
+
+  test('search finds tools by plain words, and Enter opens the best match', async ({ page }) => {
+    await page.goto('/');
+    const search = page.getByRole('searchbox', { name: 'Search tools' });
+    await search.fill('rotate');
+    await expect(page.getByRole('tablist')).toBeHidden();
+    await expect(page.getByText('1 tool for “rotate”')).toBeVisible();
+    await expect(page.getByRole('link', { name: /Organize PDF/ })).toBeVisible();
+    await search.fill('shrink');
+    await expect(page.getByRole('link', { name: /Compress PDF/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Compress Images/ })).toBeVisible();
+    await search.fill('zzz');
+    await expect(page.getByText('No tools found for “zzz”')).toBeVisible();
+    await search.press('Escape');
+    await expect(search).toHaveValue('');
+    await expect(page.getByRole('tablist')).toBeVisible();
+    await search.fill('signature');
+    await search.press('Enter');
+    await expect(page.getByRole('heading', { level: 1, name: 'Sign & Fill PDF' })).toBeVisible();
+  });
+
+  test('the old Rotate Pages link opens Organize PDF', async ({ page }) => {
+    await page.goto('/#/rotate');
+    await expect(page.getByRole('heading', { level: 1, name: 'Organize PDF' })).toBeVisible();
+    await expect(page).toHaveURL(/#\/organize$/);
   });
 
   test('files chosen on the home screen are handed to the chosen tool', async ({ page }) => {
@@ -37,7 +77,7 @@ test.describe('navigation', () => {
     await expect(page.getByRole('link', { name: /Split PDF/ })).toHaveCount(1);
     await page.getByRole('button', { name: 'Clear' }).click();
     await expect(page.getByRole('heading', { name: /What would you like to do/ })).toBeHidden();
-    await expect(page.getByRole('link', { name: /Split PDF/ })).toHaveCount(1);
+    await expect(page.getByRole('link', { name: /Merge PDFs/ })).toHaveCount(1);
     await addFiles(page, 'letter-3.pdf');
     await page.locator('section.panel').getByRole('link', { name: /Split PDF/ }).click();
     await expect(page.getByText('letter-3.pdf')).toBeVisible();
@@ -237,16 +277,16 @@ test.describe('organize', () => {
   });
 });
 
-test.describe('rotate', () => {
+test.describe('rotate (in Organize PDF)', () => {
   test('rotation is written into the PDF on top of existing rotation', async ({ page }) => {
-    await page.goto('/#/rotate');
+    await page.goto('/#/organize');
     await addFiles(page, 'rotated-4.pdf');
-    await expect(page.getByRole('button', { name: 'Save rotated PDF' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Save organized PDF' })).toBeDisabled();
     await page.getByRole('button', { name: 'Rotate all pages clockwise' }).click();
     // Rotate page 2 back using its quick button on the thumbnail.
     await page.getByRole('option', { name: /^Page 2 of/ }).click();
     await page.getByRole('button', { name: 'Rotate selected pages counter-clockwise' }).click();
-    await page.getByRole('button', { name: 'Save rotated PDF' }).click();
+    await page.getByRole('button', { name: 'Save organized PDF' }).click();
     const { bytes } = await download(page, page.getByRole('button', { name: 'Download' }));
     const pdf = await inspectPdf(bytes);
     // Original rotations: 0, 90, 270 (inherited), 270 (inherited).
@@ -254,13 +294,15 @@ test.describe('rotate', () => {
     expect(pdf.labels).toEqual(['Rot 1', 'Rot 2', 'Rot 3', 'Rot 4']);
   });
 
-  test('reset clears rotation changes', async ({ page }) => {
-    await page.goto('/#/rotate');
+  test('a page turns with its own button, and reset clears rotation changes', async ({ page }) => {
+    await page.goto('/#/organize');
     await addFiles(page, 'letter-3.pdf');
     await page.getByRole('button', { name: 'Rotate all pages counter-clockwise' }).click();
     await expect(page.getByText('3 rotated')).toBeVisible();
     await page.getByRole('button', { name: 'Reset rotation' }).click();
-    await expect(page.getByText('No pages rotated yet.')).toBeVisible();
+    await expect(page.getByText('No changes yet.')).toBeVisible();
+    await page.getByRole('option', { name: /^Page 2 of/ }).getByTitle('Rotate clockwise').click();
+    await expect(page.getByText('1 rotated')).toBeVisible();
   });
 });
 

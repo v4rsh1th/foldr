@@ -65,6 +65,7 @@ const PRECACHE = [
   'js/core/image-pdf.js',
   'js/core/ocr-pdf.js',
   'js/core/sign-fill.js',
+  'js/core/tool-search.js',
   'js/core/gif-maker.js',
   'js/core/mp4-mux.js',
   'js/core/audio-extract.js',
