@@ -13,7 +13,7 @@ import { filesFromDrop, hasFiles } from './ui/drop-zone.js';
 import { mount as mountHome } from './tools/home.js';
 import { mount as mountMerge } from './tools/merge.js';
 import { mount as mountSplit } from './tools/split.js';
-import { mountOrganize, mountRotate } from './tools/page-editor.js';
+import { mountOrganize } from './tools/page-editor.js';
 import { mount as mountCompress } from './tools/compress.js';
 import { mount as mountScan } from './tools/scan.js';
 import { mount as mountCompressImages } from './tools/compress-images.js';
@@ -32,7 +32,6 @@ const VIEWS = {
   merge: mountMerge,
   split: mountSplit,
   organize: mountOrganize,
-  rotate: mountRotate,
   compress: mountCompress,
   'sign-fill': mountSignFill,
   'ocr-pdf': mountOcrPdf,
@@ -84,6 +83,8 @@ async function confirmLeave() {
 
 router = createRouter({
   routes: Object.keys(VIEWS).filter((name) => name !== 'home'),
+  // Rotate Pages became part of Organize PDF.
+  aliases: { rotate: 'organize' },
   fallback: 'home',
   onRoute: mountView,
   canLeave: confirmLeave,

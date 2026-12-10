@@ -7,33 +7,35 @@ import { icon } from '../ui/icons.js';
 import { createProgress } from '../ui/progress.js';
 import { announce } from '../ui/notifications.js';
 
+// `summary` is the one line on the home screen's card; `description` is the
+// fuller line under the tool's own heading. `keywords` are extra words the
+// home screen's search matches, for people who don't know the tool's name.
+// `popular` tools make up the home screen's first tab.
 export const TOOLS = [
-  { id: 'scan', title: 'Scan Document', icon: 'scan', description: 'Photograph pages and turn them into a crisp, clean PDF.', input: 'images', group: 'pdf' },
-  { id: 'merge', title: 'Merge PDFs', icon: 'merge', description: 'Combine several PDFs into one, in the order you choose.', multiple: true },
-  { id: 'split', title: 'Split PDF', icon: 'split', description: 'Extract pages, split every page, or split by ranges.' },
-  { id: 'organize', title: 'Organize PDF', icon: 'organize', description: 'Reorder, rotate and delete pages visually.' },
-  { id: 'rotate', title: 'Rotate Pages', icon: 'rotate', description: 'Rotate the whole document or selected pages.' },
-  { id: 'compress', title: 'Compress PDF', icon: 'compress', description: 'Reduce file size with lossless or image-based options.' },
-  { id: 'sign-fill', title: 'Sign & Fill PDF', icon: 'pen', description: 'Fill in forms and add your signature, initials, text, dates and checkmarks.' },
-  { id: 'ocr-pdf', title: 'Make PDF Searchable', icon: 'search', description: 'Recognise the text in scanned pages so you can search, select and copy it.' },
-  { id: 'images-to-pdf', title: 'Images to PDF', icon: 'fileImage', description: 'Turn JPG, PNG, HEIC and other pictures into a PDF, one per page.', input: 'images', group: 'pdf', multiple: true },
-  { id: 'pdf-to-images', title: 'PDF to Images', icon: 'images', description: 'Save the pages of a PDF as JPG or PNG pictures.', group: 'images' },
-  { id: 'compress-images', title: 'Compress Images', icon: 'image', description: 'Shrink photos and images, resize them or convert them to JPEG or WebP.', input: 'images' },
-  { id: 'remove-metadata', title: 'Remove Metadata', icon: 'eraser', description: 'Strip EXIF, GPS location and other hidden details from photos without changing a pixel.', input: 'images' },
-  { id: 'gif-maker', title: 'GIF Maker', icon: 'film', description: 'Turn a moment from a video into a GIF, with meme captions, to send to friends.', input: 'video', group: 'images' },
-  { id: 'video-to-audio', title: 'Video to Audio', icon: 'music', description: 'Save the sound from a video as an MP3 or WAV file.', input: 'video', group: 'audio' },
-  { id: 'to-markdown', title: 'To Markdown', icon: 'markdown', description: 'Turn PDFs, Word, PowerPoint, Excel, EPUB, web pages, data files, photos and audio into Markdown.', input: 'any', group: 'convert', multiple: true },
+  { id: 'merge', title: 'Merge PDFs', icon: 'merge', summary: 'Combine several PDFs into one.', description: 'Combine several PDFs into one, in the order you choose.', multiple: true, popular: true, keywords: 'combine join append together add attach' },
+  { id: 'compress', title: 'Compress PDF', icon: 'compress', summary: 'Make a PDF smaller.', description: 'Reduce file size with lossless or image-based options.', popular: true, keywords: 'shrink reduce smaller size optimise optimize email' },
+  { id: 'sign-fill', title: 'Sign & Fill PDF', icon: 'pen', summary: 'Fill in forms and add your signature.', description: 'Fill in forms and add your signature, initials, text, dates and checkmarks.', popular: true, keywords: 'signature sign form fill initials date checkmark tick write type text annotate' },
+  { id: 'scan', title: 'Scan Document', icon: 'scan', summary: 'Photograph pages and turn them into a PDF.', description: 'Photograph pages and turn them into a crisp, clean PDF.', input: 'images', group: 'pdf', popular: true, keywords: 'camera photo paper receipt scanner page' },
+  { id: 'split', title: 'Split PDF', icon: 'split', summary: 'Pull out pages or cut a PDF into several.', description: 'Extract pages, split every page, or split by ranges.', keywords: 'extract separate pages cut range divide' },
+  { id: 'organize', title: 'Organize PDF', icon: 'organize', summary: 'Rotate, reorder and delete pages.', description: 'Rotate, reorder and delete pages visually.', keywords: 'rotate turn reorder order rearrange sort move delete remove pages flip sideways upside' },
+  { id: 'ocr-pdf', title: 'Make PDF Searchable', icon: 'search', summary: 'Turn scanned pages into text you can search.', description: 'Recognise the text in scanned pages so you can search, select and copy it.', keywords: 'ocr text recognise recognize scanned searchable copy select' },
+  { id: 'images-to-pdf', title: 'Images to PDF', icon: 'fileImage', summary: 'Turn photos and pictures into a PDF.', description: 'Turn JPG, PNG, HEIC and other pictures into a PDF, one per page.', input: 'images', group: 'convert', multiple: true, popular: true, keywords: 'jpg jpeg png heic webp photo picture convert' },
+  { id: 'pdf-to-images', title: 'PDF to Images', icon: 'images', summary: 'Save PDF pages as JPG or PNG pictures.', description: 'Save the pages of a PDF as JPG or PNG pictures.', group: 'convert', keywords: 'jpg jpeg png picture photo export convert' },
+  { id: 'to-markdown', title: 'To Markdown', icon: 'markdown', summary: 'Turn documents into Markdown text.', description: 'Turn PDFs, Word, PowerPoint, Excel, EPUB, web pages, data files, photos and audio into Markdown.', input: 'any', group: 'convert', multiple: true, keywords: 'markdown md text word docx powerpoint pptx excel xlsx epub html csv json extract convert' },
+  { id: 'compress-images', title: 'Compress Images', icon: 'image', summary: 'Shrink, resize or convert photos.', description: 'Shrink photos and images, resize them or convert them to JPEG or WebP.', input: 'images', popular: true, keywords: 'shrink resize smaller size jpg jpeg webp png heic convert photo picture' },
+  { id: 'remove-metadata', title: 'Remove Metadata', icon: 'eraser', summary: 'Strip location and hidden details from photos.', description: 'Strip EXIF, GPS location and other hidden details from photos without changing a pixel.', input: 'images', keywords: 'exif gps location privacy strip clean hidden data photo' },
+  { id: 'gif-maker', title: 'GIF Maker', icon: 'film', summary: 'Turn a moment from a video into a GIF.', description: 'Turn a moment from a video into a GIF, with meme captions, to send to friends.', input: 'video', group: 'audio', keywords: 'gif video meme animation clip caption mp4 webm' },
+  { id: 'video-to-audio', title: 'Video to Audio', icon: 'music', summary: 'Save a video’s sound as MP3 or WAV.', description: 'Save the sound from a video as an MP3 or WAV file.', input: 'video', group: 'audio', keywords: 'mp3 wav sound music song audio extract video' },
 ];
 
-// Tools are grouped on the home screen by what they produce. That's separate
-// from `input`, the files they accept: Scan Document takes photos but makes
-// a PDF, so it's listed with the PDF tools, and the GIF Maker takes a video
-// but makes a picture.
+// The home screen's tabs, by what people want to do. That's separate from
+// `input`, the files a tool accepts: Scan Document takes photos but makes a
+// PDF, so it's with the PDF tools.
 export const TOOL_GROUPS = [
-  { id: 'pdf', title: 'PDF tools', description: 'Create, edit and shrink PDF documents.' },
-  { id: 'images', title: 'Image tools', description: 'Work with photos and pictures (JPEG, PNG, WebP or HEIC), make GIFs from videos and save PDF pages as pictures.' },
-  { id: 'audio', title: 'Audio tools', description: 'Take the soundtrack out of a video, as MP3 or WAV.' },
-  { id: 'convert', title: 'Convert to text', description: 'Get the text and structure out of documents, spreadsheets, slides, books and more, as Markdown.' },
+  { id: 'pdf', title: 'PDF' },
+  { id: 'images', title: 'Images' },
+  { id: 'audio', title: 'Video & audio' },
+  { id: 'convert', title: 'Convert' },
 ];
 
 export const groupOf = (tool) => tool.group ?? (tool.input === 'images' ? 'images' : 'pdf');

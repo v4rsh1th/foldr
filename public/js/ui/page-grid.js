@@ -171,10 +171,11 @@ export function createPageGrid({
     const badge = h('span', { class: 'page-card__badge', hidden: true });
     const title = h('span', { class: 'page-card__label' });
     const sub = h('span', { class: 'page-card__sub' });
-    const quick = mode === 'rotate'
+    // A one-tap rotate button on each page.
+    const quick = mode === 'organize'
       ? h('button', {
         type: 'button',
-        class: 'icon-btn page-card__quick',
+        class: 'icon-btn page-card__quick page-card__rotate',
         tabIndex: -1,
         'aria-hidden': 'true',
         title: 'Rotate clockwise',
@@ -336,6 +337,8 @@ export function createPageGrid({
     });
     if (mode !== 'organize') return;
     card.element.addEventListener('pointerdown', (event) => {
+      // Capturing the pointer would send the rotate button's click to the card.
+      if (event.target.closest('.page-card__rotate')) return;
       const fromHandle = Boolean(event.target.closest('.page-card__handle'));
       // Touch users scroll by dragging, so on touch only the grip starts a drag.
       if (event.pointerType !== 'mouse' && !fromHandle) return;

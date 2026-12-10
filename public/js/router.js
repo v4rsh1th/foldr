@@ -2,12 +2,20 @@
 // host and offline without server-side fallbacks, and they never reach the
 // server, so nothing about the user's work appears in request URLs.
 
-export function createRouter({ routes, fallback, onRoute, canLeave = async () => true }) {
+/**
+ * `aliases` maps old route names to current ones ({ rotate: 'organize' }),
+ * so old links and bookmarks keep working; the address is updated in place.
+ */
+export function createRouter({ routes, aliases = {}, fallback, onRoute, canLeave = async () => true }) {
   let current = null;
   let handling = false;
 
   function parse() {
     const name = location.hash.replace(/^#\/?/, '').split(/[?/]/)[0];
+    if (Object.hasOwn(aliases, name)) {
+      history.replaceState(null, '', `#/${aliases[name]}`);
+      return aliases[name];
+    }
     return routes.includes(name) ? name : fallback;
   }
 
