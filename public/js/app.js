@@ -21,6 +21,7 @@ import { mount as mountRemoveMetadata } from './tools/remove-metadata.js';
 import { mount as mountGifMaker } from './tools/gif-maker.js';
 import { mount as mountVideoToAudio } from './tools/video-to-audio.js';
 import { mount as mountToMarkdown } from './tools/to-markdown.js';
+import { mount as mountSignFill } from './tools/sign-fill.js';
 import { mount as mountOcrPdf } from './tools/ocr-pdf.js';
 import { mount as mountImagesToPdf } from './tools/images-to-pdf.js';
 import { mount as mountPdfToImages } from './tools/pdf-to-images.js';
@@ -33,6 +34,7 @@ const VIEWS = {
   organize: mountOrganize,
   rotate: mountRotate,
   compress: mountCompress,
+  'sign-fill': mountSignFill,
   'ocr-pdf': mountOcrPdf,
   'images-to-pdf': mountImagesToPdf,
   'pdf-to-images': mountPdfToImages,

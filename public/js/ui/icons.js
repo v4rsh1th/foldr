@@ -48,6 +48,9 @@ const PATHS = {
   soundOn: ['M4 9h4l5-4v14l-5-4H4z', 'M16.5 8.5a5 5 0 0 1 0 7', 'M19 6a8.5 8.5 0 0 1 0 12'],
   markdown: ['M3 5h18v14H3z', 'M6.5 15V9l2.5 3 2.5-3v6', 'M17 9v6', 'M14.5 12.5L17 15l2.5-2.5'],
   copy: ['M9 9h11v11H9z', 'M5 15H4V4h11v1'],
+  pen: ['M4 20h4L19 9l-4-4L4 16z', 'M13.5 6.5l4 4', 'M14 20h6'],
+  text: ['M5 6V4h14v2', 'M12 4v16', 'M9 20h6'],
+  calendar: ['M4 6h16v14H4z', 'M4 10h16', 'M8 3v4', 'M16 3v4'],
   search: ['M10.5 18a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15z', 'M21 21l-5.2-5.2'],
   // A page with a picture on it (Images to PDF) and a stack of pictures (PDF to Images).
   fileImage: ['M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z', 'M14 3v5h5', 'M8 18l3-3 2 2 1.5-1.5L16 18z', 'M10 11.5h.01'],
